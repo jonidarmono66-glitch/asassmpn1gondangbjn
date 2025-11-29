@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Login Ujian</title>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1400&q=80');
+        background-size: cover;
+        background-position: center;
+        backdrop-filter: blur(5px);
+    }
+
+    .glass-card {
+        width: 380px;
+        margin: 90px auto;
+        padding: 30px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.15);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,255,255,0.3);
+        color: white;
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        letter-spacing: 1px;
+    }
+
+    input, button {
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        font-size: 16px;
+        border: none;
+        margin-top: 10px;
+    }
+
+    input {
+        background: rgba(255,255,255,0.3);
+        color: white;
+        outline: none;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    input::placeholder {
+        color: #f0f0f0;
+    }
+
+    button {
+        background: rgba(0, 120, 255, 0.7);
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 15px;
+        border: 1px solid rgba(255,255,255,0.4);
+    }
+
+    button:hover {
+        background: rgba(0, 120, 255, 1);
+    }
+
+    hr {
+        margin: 20px 0;
+        border: none;
+        border-top: 1px solid rgba(255,255,255,0.3);
+    }
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN SISWA -->
+<div class="glass-card" id="login-panel">
+    <h2>Login Peserta</h2>
+    <input type="number" id="username" placeholder="Masukkan Username (6 angka)">
+    <input type="password" id="password" placeholder="Password: ADMIN">
+
+    <button onclick="loginSiswa()">Masuk Sekarang</button>
+
+    <hr>
+    <button style="background: rgba(50,50,50,0.7);" onclick="showAdmin()">Masuk Admin</button>
+</div>
+
+<!-- LOGIN ADMIN -->
+<div class="glass-card" id="admin-panel" style="display:none;">
+    <h2>Login Admin</h2>
+    <input type="password" id="adminpass" placeholder="Password Admin">
+
+    <button onclick="loginAdmin()">Masuk Panel Admin</button>
+    <hr>
+    <button style="background:rgba(220,50,50,0.7);" onclick="backLogin()">Kembali</button>
+</div>
+
+<!-- PANEL RESET -->
+<div class="glass-card" id="admin-control" style="display:none;">
+    <h2>Reset Username</h2>
+    <input type="number" id="reset-username" placeholder="Masukkan Username">
+    <button onclick="resetUser()">Reset Username</button>
+    <hr>
+    <button style="background:rgba(220,50,50,0.7);" onclick="backLogin()">Keluar Admin</button>
+</div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbyXxtFJcsZeFaMvueKqbbAo8Dx1mtT0aV2YiR7l2BUOTxTWC600ArsCpf7vQDqYaqkW/exec";  // <--- WAJIB DIGANTI
+
+// LOGIN SISWA
+function loginSiswa() {
+    let user = document.getElementById("username").value;
+    let pass = document.getElementById("password").value;
+
+    if (user.length !== 6) {
+        Swal.fire("Gagal", "Username harus 6 angka!", "error");
+        return;
+    }
+    if (pass !== "ADMIN") {
+        Swal.fire("Gagal", "Password salah!", "error");
+        return;
+    }
+
+    fetch(API + "?mode=cek&user=" + user)
+        .then(r => r.json())
+        .then(res => {
+            if (res.status === "ok") {
+                Swal.fire("Berhasil", "Login berhasil!", "success");
+                setTimeout(() => {
+                    window.location.href = "https://forms.gle/WGxhTF6VdW5xUzkK9";
+                }, 1200);
+            } else {
+                Swal.fire("Ditolak", res.msg, "error");
+            }
+        });
+}
+
+// GANTI KE PANEL ADMIN
+function showAdmin() {
+    document.getElementById("login-panel").style.display = "none";
+    document.getElementById("admin-panel").style.display = "block";
+}
+
+function backLogin() {
+    document.getElementById("login-panel").style.display = "block";
+    document.getElementById("admin-panel").style.display = "none";
+    document.getElementById("admin-control").style.display = "none";
+}
+
+// LOGIN ADMIN
+function loginAdmin() {
+    let pass = document.getElementById("adminpass").value;
+
+    if (pass !== "SUPERADMIN") {
+        Swal.fire("Gagal", "Password admin salah!", "error");
+        return;
+    }
+
+    Swal.fire("Sukses", "Selamat datang Admin", "success");
+
+    document.getElementById("admin-panel").style.display = "none";
+    document.getElementById("admin-control").style.display = "block";
+}
+
+// RESET USERNAME
+function resetUser() {
+    let user = document.getElementById("reset-username").value;
+
+    fetch(API + "?mode=reset&user=" + user)
+        .then(r => r.json())
+        .then(res => {
+            if (res.status === "ok") {
+                Swal.fire("Sukses", "Username berhasil direset!", "success");
+            } else {
+                Swal.fire("Gagal", res.msg, "error");
+            }
+        });
+}
+</script>
+
+</body>
+</html>
